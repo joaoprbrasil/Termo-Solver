@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Termo Bot — Resultados</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #131220;
+    --surface: #1c1a2e;
+    --tile-idle: #2b2941;
+    --tile-idle-border: #3c3a58;
+    --tile-done: #4c9a5b;
+    --tile-done-border: #6bc47c;
+    --line: #322f4a;
+    --text: #f1eef8;
+    --text-muted: #8e8ba8;
+    --accent: #6bc47c;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+
+  body{
+    background:
+      radial-gradient(circle at 15% 0%, #1c1a30 0%, transparent 45%),
+      radial-gradient(circle at 85% 100%, #1a1830 0%, transparent 40%),
+      var(--bg);
+    color: var(--text);
+    font-family: 'Inter', Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 56px 20px 40px;
+  }
+
+  /* ---- terminal-style header chip ---- */
+  .console-bar{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 16px;
+    margin-bottom: 48px;
+  }
+  .console-dots{ display:flex; gap:6px; }
+  .console-dots span{
+    width:8px; height:8px; border-radius:50%;
+    background: var(--line);
+  }
+  .console-dots span:nth-child(1){ background:#e5646455; box-shadow:0 0 0 1px #e5646455; }
+  .console-dots span:nth-child(2){ background:#e6c26855; box-shadow:0 0 0 1px #e6c26855; }
+  .console-dots span:nth-child(3){ background:#6bc47c55; box-shadow:0 0 0 1px #6bc47c55; }
+  .console-label{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+  .console-label b{ color: var(--accent); font-weight:700; }
+
+  main{
+    width: 100%;
+    max-width: 720px;
+    display: flex;
+    flex-direction: column;
+    gap: 44px;
+  }
+
+  .section{
+    display:flex;
+    flex-direction:column;
+    gap: 16px;
+  }
+
+  .section-head{
+    display:flex;
+    align-items: baseline;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 10px;
+  }
+
+  .title{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 1.3rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+  }
+
+  .mode-count{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+  }
+
+  .boards{
+    display:flex;
+    gap: 28px;
+    flex-wrap: wrap;
+  }
+
+  .board{
+    display:flex;
+    gap: 6px;
+  }
+
+  .tile{
+    width: 42px;
+    height: 42px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background: var(--tile-idle);
+    border: 1px solid var(--tile-idle-border);
+    border-radius: 6px;
+    font-family:'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 1.05rem;
+    text-transform: uppercase;
+    color: var(--text);
+    opacity: 0;
+    transform: translateY(6px);
+    animation: rise 0.35s ease forwards;
+  }
+
+  .tile.filled{
+    background: var(--tile-done);
+    border-color: var(--tile-done-border);
+    animation: flip 0.5s ease forwards;
+  }
+
+  @keyframes rise{
+    to{ opacity:1; transform: translateY(0); }
+  }
+
+  @keyframes flip{
+    0%{ transform: rotateX(0deg); background: var(--tile-idle); border-color: var(--tile-idle-border); }
+    50%{ transform: rotateX(90deg); }
+    51%{ background: var(--tile-done); border-color: var(--tile-done-border); }
+    100%{ transform: rotateX(0deg); }
+  }
+
+  @media (max-width: 480px){
+    .tile{ width: 34px; height: 34px; font-size: 0.9rem; }
+  }
+
+  /* ---- action area ---- */
+  .action-container{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap: 14px;
+    margin-top: 12px;
+  }
+
+  .btn-run{
+    font-family:'JetBrains Mono', monospace;
+    background: transparent;
+    color: var(--accent);
+    border: 1.5px solid var(--accent);
+    padding: 11px 34px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn-run::before{ content: "▸ "; }
+  .btn-run:hover:not(:disabled){
+    background: var(--accent);
+    color: #101820;
+    box-shadow: 0 0 0 4px #6bc47c22;
+  }
+  .btn-run:disabled{
+    opacity: 0.6;
+    cursor: default;
+  }
+
+  .timestamp{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+  .timestamp b{ color: var(--text); font-weight: 600; }
+
+  @media (prefers-reduced-motion: reduce){
+    .tile, .tile.filled{ animation: none; opacity:1; transform:none; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="console-bar">
+    <div class="console-dots"><span></span><span></span><span></span></div>
+    <div class="console-label">termo-solver <b>online</b></div>
+  </div>
+
+  <main>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 class="title">Termo</h2>
+        <span class="mode-count">× 1 palavra</span>
+      </div>
+      <div class="boards">
+        <div class="board" id="termo-board"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 class="title">Dueto</h2>
+        <span class="mode-count">× 2 palavras</span>
+      </div>
+      <div class="boards">
+        <div class="board" id="dueto-board-1"></div>
+        <div class="board" id="dueto-board-2"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 class="title">Quarteto</h2>
+        <span class="mode-count">× 4 palavras</span>
+      </div>
+      <div class="boards">
+        <div class="board" id="quarteto-board-1"></div>
+        <div class="board" id="quarteto-board-2"></div>
+        <div class="board" id="quarteto-board-3"></div>
+        <div class="board" id="quarteto-board-4"></div>
+      </div>
+    </section>
+
+    <div class="action-container">
+      <button class="btn-run" onclick="runBot()">Run</button>
+    </div>
+
+  </main>
+
+<script>
+  // Renderiza um board de tiles a partir de uma palavra (ou placeholder)
+  function renderBoard(elId, word, filled){
+    const el = document.getElementById(elId);
+    el.innerHTML = '';
+    const letters = (word || '?????').split('');
+    letters.forEach((ch, i) => {
+      const tile = document.createElement('div');
+      tile.className = 'tile' + (filled ? ' filled' : '');
+      tile.textContent = filled ? ch : '?';
+      tile.style.animationDelay = (i * 0.06) + 's';
+      el.appendChild(tile);
+    });
+  }
+
+  function renderAll(data){
+    if (!data){
+      renderBoard('termo-board', '?????', false);
+      renderBoard('dueto-board-1', '?????', false);
+      renderBoard('dueto-board-2', '?????', false);
+      renderBoard('quarteto-board-1', '?????', false);
+      renderBoard('quarteto-board-2', '?????', false);
+      renderBoard('quarteto-board-3', '?????', false);
+      renderBoard('quarteto-board-4', '?????', false);
+      return;
+    }
+    renderBoard('termo-board', data.termo, true);
+    renderBoard('dueto-board-1', data.dueto[0], true);
+    renderBoard('dueto-board-2', data.dueto[1], true);
+    renderBoard('quarteto-board-1', data.quarteto[0], true);
+    renderBoard('quarteto-board-2', data.quarteto[1], true);
+    renderBoard('quarteto-board-3', data.quarteto[2], true);
+    renderBoard('quarteto-board-4', data.quarteto[3], true);
+  }
+
+  async function runBot(){
+    const btn = document.querySelector('.btn-run');
+    btn.textContent = 'Rodando...';
+    btn.disabled = true;
+
+    try {
+      const response = await fetch('/run-bot', { method: 'POST' });
+      const data = await response.json();
+
+      renderAll(data);
+    } catch (error) {
+      console.error('Erro ao executar o bot:', error);
+    } finally {
+      btn.textContent = 'Run';
+      btn.disabled = false;
+    }
+  }
+
+  // Estado inicial (placeholders)
+  renderAll(null);
+</script>
+</body>
+</html>

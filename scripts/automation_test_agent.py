@@ -1,16 +1,16 @@
 from playwright.sync_api import sync_playwright, Playwright
 import termo_agents
 
-
-def run(playwright: Playwright):
+def run(playwright: Playwright) -> list[dict]:
     firefox = playwright.firefox
-    browser = firefox.launch(headless=False, slow_mo=0)
+    browser = firefox.launch(headless=True, slow_mo=0)
     context = browser.new_context(
-        record_video_dir="videos/",
+        # record_video_dir="videos/",
     )
     page = context.new_page()
 
     paths = ['', '2', '4']
+    answers = [{}, {}, {}]
     agent = termo_agents.model_based_reflex_agent
 
     for i, path in enumerate(paths):
@@ -19,9 +19,9 @@ def run(playwright: Playwright):
         attempt_count = int(page.locator('wc-board').first.get_attribute('rows'))
         histories = [list() for _ in range(boards)]
 
-        print('boards:', boards)
-        print('history:', histories)
-        print('tentativas:', attempt_count)
+        # print('boards:', boards)
+        # print('history:', histories)
+        # print('tentativas:', attempt_count)
 
         # Fechar a tela de tutorial
         page.keyboard.press("Escape")
@@ -43,7 +43,7 @@ def run(playwright: Playwright):
 
                 for letra in letras.all():
                     label = letra.get_attribute("aria-label")
-                    print("label:", label)
+
 
                 result = []
                 for letra in letras.all():
@@ -56,7 +56,9 @@ def run(playwright: Playwright):
                         result.append(0)
 
                 histories[board_id].append({guess: result})
-                print(histories)
+                if result == [1, 1, 1, 1, 1]:
+                    answers[i][board_id] = guess
+                    #print(f"Board {board_id} resolvido com {guess}")
 
             if all(
                     any(score == [1, 1, 1, 1, 1] for past_attempt in history for score in past_attempt.values())
@@ -67,5 +69,9 @@ def run(playwright: Playwright):
     context.close()
     browser.close()
 
+    return answers
+
 with sync_playwright() as playwright:
-    run(playwright)
+    answers = run(playwright)
+
+print(answers)

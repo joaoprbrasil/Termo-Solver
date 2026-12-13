@@ -1,0 +1,7 @@
+playwright
+pandas
+fastapi
+uvicorn
+
+# After installing dependencies, run:
+# playwright install firefox
